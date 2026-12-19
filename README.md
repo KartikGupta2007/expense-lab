@@ -18,7 +18,7 @@ Extra CSS goes in your own folder; load it from `ui.js`.
 | Feature | Owner |
 |---|---|
 | Bill splitter | Akshat-me |
-| Spending pie chart | Pulkit |
+| Spending pie chart | pulkiiiiiit |
 | Calendar view | swatinagpal123 |
 | Budget planner | ushabhkochar293-ops |
 | Recurring expenses | the-shreyansh-sahu |
