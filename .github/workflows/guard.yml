@@ -1,0 +1,31 @@
+name: Guard
+on: pull_request_target
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+jobs:
+  guard:
+    if: github.event.pull_request.user.login != 'KartikGupta2007'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR: ${{ github.event.pull_request.number }}
+      AUTHOR: ${{ github.event.pull_request.user.login }}
+      ADDITIONS: ${{ github.event.pull_request.additions }}
+      COMMITS: ${{ github.event.pull_request.commits }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Flag for mentor review
+        run: |
+          if gh api "repos/$REPO/pulls/$PR/files" --paginate --jq '.[].patch // ""' | grep -q '^+.*@ai-assisted' || { [ "$COMMITS" -eq 1 ] && [ "$ADDITIONS" -gt 200 ]; }; then
+            gh label create mentor-review --repo "$REPO" --color d93f0b 2>/dev/null || true
+            gh pr edit "$PR" --repo "$REPO" --add-label mentor-review
+            gh pr comment "$PR" --repo "$REPO" --body "@KartikGupta2007 please review this one closely."
+          fi
+      - name: Only your own folder
+        run: |
+          slug=$(jq -r --arg a "$AUTHOR" 'to_entries[] | select(.value == $a) | .key' assignments.json)
+          bad=$(gh api "repos/$REPO/pulls/$PR/files" --paginate --jq '.[] | .filename, (.previous_filename // empty)' | grep -v "^features/${slug:-none}/" || true)
+          if [ -n "$bad" ]; then echo "Change only features/$slug/. Also changed:"; echo "$bad"; exit 1; fi

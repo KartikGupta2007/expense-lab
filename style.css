@@ -1,0 +1,6 @@
+:root { --accent: #2563eb; --bg: #fff; --fg: #111; }
+body { font-family: system-ui, sans-serif; max-width: 720px; margin: auto; padding: 16px; background: var(--bg); color: var(--fg); }
+input, select, button { font: inherit; padding: 6px 10px; margin: 2px; }
+button { background: var(--accent); color: #fff; border: 0; border-radius: 4px; cursor: pointer; }
+li { margin: 4px 0; }
+section { border: 1px solid #8884; border-radius: 8px; padding: 12px; margin: 12px 0; }
