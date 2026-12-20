@@ -31,6 +31,8 @@ Extra CSS goes in your own folder; load it from `ui.js`.
 | Badges and streaks | shahidjamalr |
 | Currency converter | vedhanth02-cloud |
 | Themes and settings | KM121-coder |
+| EMI loan planner | aaryanshourya1910 |
+| Duplicate finder | aayushshourya170557a-ux |
 
 ## Rules
 - No libraries and no frameworks.
