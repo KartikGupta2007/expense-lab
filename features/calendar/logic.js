@@ -13,7 +13,7 @@ export function monthGrid(year, month) {
   for(let i=0;i<offset;i++){
     week.push(null);
   }
-  for(let days=1;days<=totaldays;days++){
+  for(let days=1;days <= totaldays;days++){
     week.push(days);
     if(week.length===7){
       weeks.push(week);
@@ -35,5 +35,14 @@ export function monthGrid(year, month) {
 }
 
 export function dailyTotals(expenses, year, month) {
-  throw new Error("Not implemented");
+  let totals={};
+  for(let expense of expenses){
+    let parts=expense.date.split("-");
+    if(year===Number(parts[0]) && month===Number(parts[1])){
+      totals[expense.date] = (totals[expense.date] || 0) + expense.amount;
+    }
+  }
+  return totals;
+      
+  
 }
