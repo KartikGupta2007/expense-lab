@@ -22,10 +22,10 @@ export function badges(expenses, budget, today) {
   const earned = [];
 
   if (expenses.length > 0) {
-    earned.push("first-Entry");
+    earned.push("first-entry");
   }
   if (currentStreak(expenses,today) >= 7) {
-    earned.push("week-Streak");
+    earned.push("week-streak");
 }
   const month = today.slice(0,7);
 
