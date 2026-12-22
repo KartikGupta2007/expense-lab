@@ -3,61 +3,57 @@
 // Build the screen for "Duplicate finder" inside `root`.
 
 import { findDuplicates } from "./logic.js";
-import { renderExpenses } from "../expenses/ui.js";
-function formatAmt(value) 
-{
-  const number=Number(value);
-  return`$${number.toFixed(2)}`;
+import { getExpenses, deleteExpense } from "../../core/storage.js";
+
+function formatAmt(value) {
+  const number = Number(value);
+  return `₹${number.toFixed(2)}`;
 }
-function extraAmt(group){
-  let sum=0;
-  for(let i=1;i<group.length;i++)
-  {
-    sum+=Number(group[i].amount)||0;
+
+function extraAmt(group) {
+  let sum = 0;
+  for (let i = 1; i < group.length; i++) {
+    sum += Number(group[i].amount) || 0;
   }
   return sum;
 }
 
-
 export function init(root) {
-  function render()
+  function render() {
+    root.textContent = "";
+    const container = document.createElement("div");
+    container.style.display = "flex";
+    container.style.flexDirection = "column";
+    container.style.gap = "1rem";
+    container.style.maxWidth = "100%";
+    container.style.boxSizing = "border-box";
 
-  {
-root.textContent="";
-const container=document.createElement("div");
-container.style.display="flex";
-container.style.flexDirection="column";
-container.style.gap="1rem";
-container.style.maxWidth="100%";
-container.style.boxSizing="border-box";
-const heading=document.createElement("h2");
-heading.textContent="Duplicate finder";
-heading.style.margin="0";
-container.appendChild(heading);
-const expenses=JSON.parse(localStorage.getItem("expenses")||"[]");
-const groups=findDuplicates(expenses);
-if(groups.length===0)
-{
-  const message=document.createElement("p");
-  message.textContent="No duplicate expenses found";
-  container.appendChild(message);
-  root.appendChild(container);
-  return;
-}
-const extraAmount = groups.reduce(
-      (sum, group) => sum + getGroupExtraAmount(group),
+    const expenses = getExpenses();
+    const groups = findDuplicates(expenses);
+
+    if (groups.length === 0) {
+      const message = document.createElement("p");
+      message.textContent = "No duplicate expenses found";
+      container.appendChild(message);
+      root.appendChild(container);
+      return;
+    }
+
+    const extraAmount = groups.reduce(
+      (sum, group) => sum + extraAmt(group),
       0
     );
     const summary = document.createElement("p");
-    summary.textContent = `Found ${groups.length} duplicate group(s) adding ${formatAmount(totalExtra)} extra to your total.`;
+    summary.textContent = `Found ${groups.length} duplicate group(s) adding ${formatAmt(extraAmount)} extra to your total.`;
     summary.style.margin = "0";
     container.appendChild(summary);
-    const checkbox=[];
+
+    const checkboxes = [];
     groups.forEach((group, index) => {
-      const card =document.createElement("div");
-      card.style.border="1px solid #ccc";
-      card.style.borderRadius="8px";
-      card.style.padding="12px";
+      const card = document.createElement("div");
+      card.style.border = "1px solid #ccc";
+      card.style.borderRadius = "8px";
+      card.style.padding = "12px";
       card.style.display = "flex";
       card.style.flexDirection = "column";
       card.style.gap = "8px";
@@ -76,8 +72,8 @@ const extraAmount = groups.reduce(
       checkboxes.push({ checkbox, group });
 
       const title = document.createElement("span");
-      const extra = getGroupExtraAmount(group);
-      title.textContent = `${group[0].name} — Extra: ${formatAmount(extra)}`;
+      const extra = extraAmt(group);
+      title.textContent = `${group[0].name} — Extra: ${formatAmt(extra)}`;
 
       headerLabel.appendChild(checkbox);
       headerLabel.appendChild(title);
@@ -90,13 +86,14 @@ const extraAmount = groups.reduce(
       group.forEach((item, itemIdx) => {
         const li = document.createElement("li");
         const status = itemIdx === 0 ? " (Keep)" : " (Duplicate)";
-        li.textContent = `${item.name} | ${formatAmount(item.amount)} | ${item.date}${status}`;
+        li.textContent = `${item.name} | ${formatAmt(item.amount)} | ${item.date}${status}`;
         list.appendChild(li);
       });
 
       card.appendChild(list);
       container.appendChild(card);
     });
+
     const removeBtn = document.createElement("button");
     removeBtn.type = "button";
     removeBtn.textContent = "Remove Selected Duplicates";
@@ -114,7 +111,7 @@ const extraAmount = groups.reduce(
       }
 
       const selectedExtra = selectedGroups.reduce(
-        (sum, group) => sum + getGroupExtraAmount(group),
+        (sum, group) => sum + extraAmt(group),
         0
       );
       const countToDelete = selectedGroups.reduce(
@@ -122,7 +119,7 @@ const extraAmount = groups.reduce(
         0
       );
       const confirmed = window.confirm(
-        `Remove ${countToDelete} duplicate expense(s) totaling ${formatAmount(selectedExtra)}?`
+        `Remove ${countToDelete} duplicate expense(s) totaling ${formatAmt(selectedExtra)}?`
       );
       if (!confirmed) {
         return;
@@ -143,10 +140,9 @@ const extraAmount = groups.reduce(
     root.appendChild(container);
   }
 
-  document.addEventListener("expensesChanged", render);
+  window.addEventListener("expensesChanged", render);
   render();
 }
-
 
 
 
