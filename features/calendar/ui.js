@@ -11,7 +11,12 @@ export function init(root) {
   root.append(heading);
   const button=document.createElement("button");
   button.textContent="Next Month";
+  
+  const button2=document.createElement("button");
+  button2.textContent="Previous Month";
+  root.append(button2);
   root.append(button);
+ 
   
   let newYear=new Date().getFullYear();
     let currentMonth=new Date().getMonth();
@@ -26,6 +31,17 @@ export function init(root) {
     monthHeading.textContent = new Date(newYear, currentMonth).toLocaleString("en-US", { month: "long" }) + " " + newYear;
     renderCalendar();
    
+  })
+  button2.addEventListener("click",() => {
+    if(currentMonth===0){
+      newYear--;
+      currentMonth=11;
+    }
+    else{
+       currentMonth--;
+    }
+    monthHeading.textContent = new Date(newYear, currentMonth).toLocaleString("en-US", { month: "long" }) + " " + newYear;
+    renderCalendar();
   })
   let monthHeading=document.createElement("h2");
   root.append(monthHeading);
@@ -45,6 +61,9 @@ export function init(root) {
   root.append(calendarGrid);
   calendarGrid.style.display="grid";
   calendarGrid.style.gridTemplateColumns =  "repeat(7,1fr)";
+  let expenseDetails = document.createElement("div");
+   root.append(expenseDetails);
+  
   function renderCalendar(){
     calendarGrid.innerHTML = "";
     let totals= dailyTotals(expenses, newYear, currentMonth + 1);
@@ -62,8 +81,19 @@ export function init(root) {
         datecell.textContent=" ";
       }
       else{
+        datecell.style.cursor = "pointer";
         let dateKey = `${newYear}-${String(currentMonth+1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
         let amount = totals[dateKey] || 0;
+        datecell.addEventListener("click", () => {
+  let selectedExpenses = expenses.filter(expense => expense.date === dateKey);
+  expenseDetails.innerHTML = "";
+
+for (let expense of selectedExpenses) {
+  let item = document.createElement("p");
+  item.textContent = `${expense.name} - ₹${expense.amount}`;
+  expenseDetails.append(item);
+}
+});
         datecell.textContent= `${day}\n₹${amount}`; 
 
       }
@@ -74,6 +104,10 @@ export function init(root) {
   }
 }
 renderCalendar();
+window.addEventListener("expensesChanged", () => {
+  expenses = getExpenses();
+  renderCalendar();
+});
 
 }
 
