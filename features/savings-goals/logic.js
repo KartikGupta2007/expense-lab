@@ -21,7 +21,7 @@ export function dailyNeeded(goal, today) {
     return null;
   }
 
-  return Math.ceil((remaining / daysLeft) * 100) / 100;
+  return Math.round((remaining / daysLeft + Number.EPSILON) * 100) / 100;
 }
 
 export function progress(goal) {
@@ -29,7 +29,7 @@ export function progress(goal) {
     return 0;
   }
 
-  const percentage = (goal.saved / goal.target) * 100;
+  const percentage = (goal.saved * 100) / goal.target;
 
-  return Math.min(100, Math.max(0, Math.floor(percentage)));
+  return Math.min(100, Math.max(0, Math.floor(percentage+Number.EPSILON)));
 }
