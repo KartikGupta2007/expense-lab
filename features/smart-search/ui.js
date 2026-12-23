@@ -8,7 +8,7 @@ import { search } from "./logic.js";
 const CATEGORIES = ["", "Food", "Travel", "Bills", "Shopping", "Other"];
 
 export function init(root) {
-  root.innerHTML = `
+  root.textContent = `
     <div class="smart-search">
       <div class="smart-search__controls">
         <input type="search" data-filter="text" placeholder="Search by name..." />
