@@ -28,6 +28,7 @@ export function init(root) {
       currentMonth++;
     }
     monthHeading.textContent = new Date(newYear, currentMonth).toLocaleString("en-US", { month: "long" }) + " " + newYear;
+    selectedDate = null;
     renderCalendar();
     expenseDetails.innerHTML = "";
    
@@ -41,7 +42,9 @@ export function init(root) {
        currentMonth--;
     }
     monthHeading.textContent = new Date(newYear, currentMonth).toLocaleString("en-US", { month: "long" }) + " " + newYear;
+    selectedDate = null;
     renderCalendar();
+    
     expenseDetails.innerHTML = "";
   })
   let monthHeading=document.createElement("h2");
@@ -90,7 +93,10 @@ for (let expense of selectedExpenses) {
      for(let day of week){
       let datecell=document.createElement("div");
       datecell.style.whiteSpace = "pre-line";
-      datecell.style.padding = "8px";
+      datecell.style.padding = "3px";
+datecell.style.fontSize = "12px";
+datecell.style.minWidth = "0";
+datecell.style.boxSizing = "border-box";
       
 
       if(day===null){
@@ -106,7 +112,9 @@ for (let expense of selectedExpenses) {
           
   
 });
-        datecell.textContent= `${day}\n₹${amount.toFixed(2)}`; 
+        datecell.textContent = amount > 0
+  ? `${day}\n₹${new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(amount)}`
+  : `${day}`;
 
       }
       
