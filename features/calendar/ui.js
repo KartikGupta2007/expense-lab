@@ -5,10 +5,9 @@ import { monthGrid, dailyTotals } from "./logic.js";
 import { getExpenses } from "../../core/storage.js";
 export function init(root) {
   let expenses = getExpenses();
+  let selectedDate = null;
   
-  const heading=document.createElement("h1");
-  heading.textContent="Expense calendar";
-  root.append(heading);
+  
   const button=document.createElement("button");
   button.textContent="Next Month";
   
@@ -30,6 +29,7 @@ export function init(root) {
     }
     monthHeading.textContent = new Date(newYear, currentMonth).toLocaleString("en-US", { month: "long" }) + " " + newYear;
     renderCalendar();
+    expenseDetails.innerHTML = "";
    
   })
   button2.addEventListener("click",() => {
@@ -42,6 +42,7 @@ export function init(root) {
     }
     monthHeading.textContent = new Date(newYear, currentMonth).toLocaleString("en-US", { month: "long" }) + " " + newYear;
     renderCalendar();
+    expenseDetails.innerHTML = "";
   })
   let monthHeading=document.createElement("h2");
   root.append(monthHeading);
@@ -63,7 +64,22 @@ export function init(root) {
   calendarGrid.style.gridTemplateColumns =  "repeat(7,1fr)";
   let expenseDetails = document.createElement("div");
    root.append(expenseDetails);
-  
+   function renderExpenseDetails(dateKey){
+    let selectedExpenses = expenses.filter(expense => expense.date === dateKey);
+  expenseDetails.innerHTML = "";
+  if(selectedExpenses.length===0){
+    let swati=document.createElement("p");
+    swati.textContent="No expenses";
+    expenseDetails.append(swati);
+  }
+
+for (let expense of selectedExpenses) {
+  let item = document.createElement("p");
+  item.textContent = `${expense.name} - ₹${expense.amount.toFixed(2)}`;
+  expenseDetails.append(item);
+}
+   }
+   
   function renderCalendar(){
     calendarGrid.innerHTML = "";
     let totals= dailyTotals(expenses, newYear, currentMonth + 1);
@@ -85,16 +101,12 @@ export function init(root) {
         let dateKey = `${newYear}-${String(currentMonth+1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
         let amount = totals[dateKey] || 0;
         datecell.addEventListener("click", () => {
-  let selectedExpenses = expenses.filter(expense => expense.date === dateKey);
-  expenseDetails.innerHTML = "";
-
-for (let expense of selectedExpenses) {
-  let item = document.createElement("p");
-  item.textContent = `${expense.name} - ₹${expense.amount}`;
-  expenseDetails.append(item);
-}
+           selectedDate = dateKey;
+           renderExpenseDetails(dateKey);
+          
+  
 });
-        datecell.textContent= `${day}\n₹${amount}`; 
+        datecell.textContent= `${day}\n₹${amount.toFixed(2)}`; 
 
       }
       
@@ -107,6 +119,9 @@ renderCalendar();
 window.addEventListener("expensesChanged", () => {
   expenses = getExpenses();
   renderCalendar();
+  if(selectedDate!==null){
+    renderExpenseDetails(selectedDate);
+  }
 });
 
 }
