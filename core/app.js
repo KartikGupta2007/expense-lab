@@ -1,6 +1,6 @@
 import { getExpenses, addExpense, updateExpense, deleteExpense } from "./storage.js";
 
-const FEATURES = [["bill-split", "Bill splitter"], ["spending-chart", "Spending pie chart"], ["calendar", "Calendar view"], ["budget", "Budget planner"], ["recurring", "Recurring expenses"], ["savings-goals", "Savings goals"], ["csv", "CSV import and export"], ["smart-search", "Smart search"], ["monthly-report", "Monthly report"], ["quick-add", "Quick add"], ["trash", "Undo and trash"], ["badges", "Badges and streaks"], ["currency", "Currency converter"], ["settings", "Themes and settings"]];
+const FEATURES = [["bill-split", "Bill splitter"], ["spending-chart", "Spending pie chart"], ["calendar", "Calendar view"], ["budget", "Budget planner"], ["recurring", "Recurring expenses"], ["savings-goals", "Savings goals"], ["csv", "CSV import and export"], ["smart-search", "Smart search"], ["monthly-report", "Monthly report"], ["quick-add", "Quick add"], ["trash", "Undo and trash"], ["badges", "Badges and streaks"], ["currency", "Currency converter"], ["settings", "Themes and settings"], ["duplicate-expense-detector", "Duplicate expense detector"]];
 const form = document.querySelector("#form");
 const list = document.querySelector("#list");
 
