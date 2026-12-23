@@ -2,10 +2,34 @@
 // Explain ideas, ask questions and point out bugs instead. Full rules: AGENTS.md
 // Pure functions only: no document, window or localStorage here.
 
+
 export function dailyNeeded(goal, today) {
-  throw new Error("Not implemented");
+  if (goal.saved >= goal.target) {
+    return 0;
+  }
+
+  const remaining = goal.target - goal.saved;
+
+  const todayTime = Date.parse(today);
+  const deadlineTime = Date.parse(goal.deadline);
+
+  const daysLeft = Math.ceil(
+    (deadlineTime - todayTime) / 86400000
+  );
+
+  if (daysLeft <= 0) {
+    return null;
+  }
+
+  return Math.ceil((remaining / daysLeft) * 100) / 100;
 }
 
 export function progress(goal) {
-  throw new Error("Not implemented");
+  if (goal.target <= 0) {
+    return 0;
+  }
+
+  const percentage = (goal.saved / goal.target) * 100;
+
+  return Math.min(100, Math.max(0, Math.floor(percentage)));
 }
