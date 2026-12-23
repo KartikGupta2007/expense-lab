@@ -3,6 +3,10 @@
 // Build the screen for "CSV import and export" inside `root`.
 
 // Storage is the ONLY place expenses are read or changed.
+<<<<<<< HEAD
+=======
+// Check these names against the exports in core/storage.js.
+>>>>>>> 14fa90245d1768aafa315361e182b7a3b175b919
 import { getExpenses, addExpense } from "../../core/storage.js";
 import { toCSV, parseCSV } from "./logic.js";
 
@@ -13,18 +17,29 @@ export function init(root) {
   // Small CSS so the panel fits a 360px phone.
   const style = document.createElement("style");
   style.textContent = `
+<<<<<<< HEAD
     .csv-panel { display: flex; flex-direction: column; gap: 12px; max-width: 100%; }
     .csv-panel .csv-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .csv-panel input[type="file"] { max-width: 100%; }
+=======
+    .csv-panel { display: flex; flex-direction: column; gap: 12px; max-width: 100%; min-width: 0; }
+    .csv-panel .csv-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; }
+    .csv-panel label { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; max-width: 100%; min-width: 0; }
+    .csv-panel input[type="file"] { max-width: 100%; min-width: 0; width: 100%; box-sizing: border-box; }
+
+>>>>>>> 14fa90245d1768aafa315361e182b7a3b175b919
   `;
 
   // Elements are built with createElement + textContent (never innerHTML).
   const panel = document.createElement("div");
   panel.className = "csv-panel";
 
+<<<<<<< HEAD
   const title = document.createElement("h2");
   title.textContent = "CSV import and export";
 
+=======
+>>>>>>> 14fa90245d1768aafa315361e182b7a3b175b919
   const count = document.createElement("p"); // shows how many expenses exist
 
   const exportRow = document.createElement("div");
@@ -47,7 +62,11 @@ export function init(root) {
   const message = document.createElement("p"); // results and errors appear here
   message.setAttribute("aria-live", "polite");
 
+<<<<<<< HEAD
   panel.append(title, count, exportRow, importRow, message);
+=======
+  panel.append(count, exportRow, importRow, message);
+>>>>>>> 14fa90245d1768aafa315361e182b7a3b175b919
   root.append(style, panel);
 
   // Reads storage and updates the count text.
@@ -117,4 +136,8 @@ export function init(root) {
   // Refresh the count whenever expenses change anywhere in the app.
   window.addEventListener("expensesChanged", refresh);
   refresh(); // correct count on first load and after a reload
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> 14fa90245d1768aafa315361e182b7a3b175b919
