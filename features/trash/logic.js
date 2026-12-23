@@ -3,13 +3,53 @@
 // Pure functions only: no document, window or localStorage here.
 
 export function moveToTrash(expenses, trash, id, today) {
-  throw new Error("Not implemented");
+  const expense = expenses.find(item => item.id === id);
+
+  if(!expense){
+    return{
+      expenses:[...expenses],
+      trash: [...trash]
+    };
+  }
+
+  const deletedExpense = {
+    ...expense,
+    deletedOn: today
+  };
+
+  return {
+    expenses: expenses.filter(item=> item.id !==id),
+    trash : [...trash,deletedExpense]
+  };
 }
 
 export function restore(expenses, trash, id) {
-  throw new Error("Not implemented");
-}
+  const expense=trash.find(item=>item.id === id);
+
+  if(!expense){
+    return {
+      expenses:[...expenses],
+      trash:[...trash]
+    };
+  }
+
+    const {deletedOn,...restoredExpenses} =expense;
+
+    return{
+      expenses:[...expenses,restoredExpenses],
+      trash:trash.filter(item => item.id !==id)
+    };
+  }
 
 export function purge(trash, today) {
-  throw new Error("Not implemented");
+  const todayDate = new Date(today);
+
+  return trash.filter(item => {
+
+    const deletedDate=new Date(item.deletedOn);
+
+    const difference = (todayDate - deletedDate)/(1000*60*60*24);
+
+    return difference <=30;
+  });
 }
