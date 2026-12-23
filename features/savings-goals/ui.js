@@ -12,11 +12,20 @@ export function init(root) {
   root.innerHTML = "";
   root.className = "savings-app";
 
-  const today = () => new Date().toISOString().split("T")[0];
+  function today() {
+    const date = new Date();
+
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+  }
 
   function loadGoals() {
     try {
-      return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      const stored = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      return Array.isArray(stored) ? stored : [];
     } catch {
       return [];
     }
@@ -35,8 +44,11 @@ export function init(root) {
 
   function showMessage(message, type = "error") {
     const box = root.querySelector("#message");
-    box.textContent = message;
-    box.className = `message ${type}`;
+
+    if (box) {
+      box.textContent = message;
+      box.className = `message ${type}`;
+    }
   }
 
   function render() {
@@ -54,11 +66,6 @@ export function init(root) {
 
         .savings-header {
           margin-bottom: 25px;
-        }
-
-        .savings-header h2 {
-          font-size: 25px;
-          margin-bottom: 6px;
         }
 
         .savings-header p {
@@ -245,7 +252,6 @@ export function init(root) {
       </style>
 
       <div class="savings-header">
-        <h2>My Savings Goals</h2>
         <p>Set your targets, track your progress and achieve your dreams.</p>
       </div>
 
@@ -260,6 +266,7 @@ export function init(root) {
               type="text"
               placeholder="e.g. Buy a laptop"
               maxlength="60"
+              required
             >
           </div>
 
@@ -271,6 +278,7 @@ export function init(root) {
               min="0.01"
               step="0.01"
               placeholder="50000"
+              required
             >
           </div>
 
@@ -282,6 +290,7 @@ export function init(root) {
               min="0"
               step="0.01"
               value="0"
+              required
             >
           </div>
 
@@ -291,6 +300,7 @@ export function init(root) {
               id="goalDeadline"
               type="date"
               min="${today()}"
+              required
             >
           </div>
         </div>
@@ -318,7 +328,7 @@ export function init(root) {
       const deadline = root.querySelector("#goalDeadline").value;
 
       if (!name || !deadline) {
-        showMessage("Please fill in all the required fields.");
+        showMessage("Please fill in all required fields.");
         return;
       }
 
@@ -380,6 +390,7 @@ export function init(root) {
 
       const completed = goal.saved >= goal.target;
       const overdue = !completed && goal.deadline < today();
+      const dueToday = !completed && goal.deadline === today();
 
       let status = "Active";
       let statusClass = "active";
@@ -390,6 +401,23 @@ export function init(root) {
       } else if (overdue) {
         status = "Deadline passed! Goal not reached.";
         statusClass = "overdue";
+      } else if (dueToday) {
+        status = "Deadline is today!";
+        statusClass = "overdue";
+      }
+
+      let dailyMessage;
+
+      if (completed) {
+        dailyMessage = "You have successfully reached your goal!";
+      } else if (overdue) {
+        dailyMessage = "Your deadline has passed. Update your goal or delete it.";
+      } else if (dueToday || daily === null) {
+        dailyMessage = `Deadline is today! You need ${money(
+          goal.target - goal.saved
+        )} more to reach your goal today.`;
+      } else {
+        dailyMessage = `Save <strong>${money(daily)}</strong> per day to reach your goal.`;
       }
 
       const card = document.createElement("div");
@@ -423,13 +451,7 @@ export function init(root) {
         </div>
 
         <div class="daily-needed">
-          ${
-            completed
-              ? "You have successfully reached your goal!"
-              : overdue
-                ? "Your deadline has passed. Update your goal or delete it."
-                : `Save <strong>${money(daily)}</strong> per day to reach your goal.`
-          }
+          ${dailyMessage}
         </div>
 
         <div class="goal-actions">
@@ -478,7 +500,10 @@ export function init(root) {
           render();
 
           if (goal.saved >= goal.target) {
-            showMessage("Congratulations! You reached your savings goal!", "success");
+            showMessage(
+              "Congratulations! You reached your savings goal!",
+              "success"
+            );
           } else {
             showMessage("Money added successfully!", "success");
           }
