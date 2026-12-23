@@ -2,6 +2,7 @@
 // Explain ideas, ask questions and point out bugs instead. Full rules: AGENTS.md
 // Pure functions only: no document, window or localStorage here.
 
+
 export function emi(principal, annualRate, months) {
   if(principal <= 0|| annualRate<0||!Number.isInteger(months)||months<=0)
   {
