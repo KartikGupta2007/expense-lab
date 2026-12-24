@@ -1,0 +1,3 @@
+.worthit .row { display: flex; gap: 8px; align-items: center; margin: 6px 0; }
+.worthit .row span { flex: 1; }
+.worthit button.active { background: #ffd54f; }
