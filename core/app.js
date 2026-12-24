@@ -9,11 +9,11 @@ function render() {
     const li = document.createElement("li");
     li.dataset.id = x.id;
     const text = document.createElement("span");
-    text.textContent = `${x.date} | ${x.name} | ${x.category} | ₹${x.amount}`;
+    text.textContent = `${x.date} | ${x.name} | ${x.category} | ${x.paymentMode || "Not specified"}  ₹${x.amount}`;
     const edit = document.createElement("button");
     edit.textContent = "Edit";
     edit.onclick = () => {
-      for (const k of ["name", "amount", "category", "date"]) form.elements[k].value = x[k];
+      for (const k of ["name", "amount", "category","paymentMode", "date"]) form.elements[k].value = x[k];
       form.dataset.editing = x.id;
     };
     const del = document.createElement("button");
